@@ -65,6 +65,38 @@
         }
       }
     },
+    "Відбій" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All clear"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відбій"
+          }
+        }
+      }
+    },
+    "Відкрити в Telegram" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Telegram"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити в Telegram"
+          }
+        }
+      }
+    },
     "Гучність" : {
       "localizations" : {
         "en" : {
@@ -289,6 +321,38 @@
         }
       }
     },
+    "Не вдалося надіслати. Спробуйте пізніше." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't send it. Try again later."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося надіслати. Спробуйте пізніше."
+          }
+        }
+      }
+    },
+    "Не загроза" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not a threat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не загроза"
+          }
+        }
+      }
+    },
     "Неофіційне джерело" : {
       "localizations" : {
         "en" : {
@@ -337,6 +401,70 @@
         }
       }
     },
+    "Перевірено: мало бути — %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reviewed: should have been — %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірено: мало бути — %@"
+          }
+        }
+      }
+    },
+    "Позначено: мало бути — %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked: should have been — %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Позначено: мало бути — %@"
+          }
+        }
+      }
+    },
+    "Позначка прив’язується до пристрою, а він ще не зареєстрований. Увімкніть сповіщення й спробуйте ще раз." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mark is tied to this device, and it isn't registered yet. Turn on notifications and try again."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Позначка прив’язується до пристрою, а він ще не зареєстрований. Увімкніть сповіщення й спробуйте ще раз."
+          }
+        }
+      }
+    },
+    "Попередження" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warning"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попередження"
+          }
+        }
+      }
+    },
     "Попередження про загрозу" : {
       "localizations" : {
         "en" : {
@@ -349,6 +477,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Попередження про загрозу"
+          }
+        }
+      }
+    },
+    "Розпізнано неправильно. Мало бути:" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognized wrong. Should have been:"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розпізнано неправильно. Мало бути:"
           }
         }
       }
@@ -417,6 +561,22 @@
         }
       }
     },
+    "Сирена" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siren"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сирена"
+          }
+        }
+      }
+    },
     "Системна" : {
       "localizations" : {
         "en" : {
@@ -429,6 +589,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Системна"
+          }
+        }
+      }
+    },
+    "Скасувати позначку" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw the mark"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати позначку"
           }
         }
       }
@@ -609,6 +785,22 @@
         }
       }
     },
+    "Цю позначку вже перевіряють, скасувати її не можна." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This mark is already being reviewed and can't be withdrawn."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цю позначку вже перевіряють, скасувати її не можна."
+          }
+        }
+      }
+    },
     "Щойно моніторингові канали повідомлять про загрозу для Києва, вона з’явиться тут." : {
       "localizations" : {
         "en" : {
@@ -637,6 +829,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "без звуку"
+          }
+        }
+      }
+    },
+    "без сповіщення" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no notification"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "без сповіщення"
           }
         }
       }

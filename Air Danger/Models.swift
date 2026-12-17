@@ -62,6 +62,46 @@ struct ThreatAlert: Codable, Equatable, Identifiable {
     let type: String
     let severity: String
     let text: String
+    // Optional: servers before the feedback release don't send them.
+    var pushed: Bool? = nil
+    var msgId: Int? = nil
+    // A string, not Verdict: an unknown value must not break decoding the whole feed.
+    var reviewVerdict: String? = nil
+
+    var review: Verdict? { reviewVerdict.flatMap(Verdict.init(rawValue:)) }
+
+    enum CodingKeys: String, CodingKey {
+        case id, ts, channel, type, severity, text, pushed
+        case msgId = "msg_id"
+        case reviewVerdict = "review_verdict"
+    }
+}
+
+/// What a feed entry is, or should have been, as the "wrong" mark and the review name it.
+enum Verdict: String, Codable, CaseIterable, Identifiable {
+    case nothing, warning, siren, clear
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .nothing: tr("Не загроза")
+        case .warning: tr("Попередження")
+        case .siren: tr("Сирена")
+        case .clear: tr("Відбій")
+        }
+    }
+}
+
+struct FeedbackMark: Codable, Equatable {
+    let token: String
+    let alertId: Int
+    let expected: Verdict
+
+    enum CodingKeys: String, CodingKey {
+        case token, expected
+        case alertId = "alert_id"
+    }
 }
 
 struct AlertsResponse: Codable, Equatable {

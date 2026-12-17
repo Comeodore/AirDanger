@@ -7,7 +7,7 @@ enum APIError: Error, Equatable {
 struct APIClient {
     var baseURL = AppConfig.baseURL
 
-    private static let decoder: JSONDecoder = {
+    static let decoder: JSONDecoder = {
         let plain = ISO8601DateFormatter()
         let fractional = ISO8601DateFormatter()
         fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -50,6 +50,20 @@ struct APIClient {
         request.url?.append(queryItems: query)
         let data = try await send(request)
         return try Self.decoder.decode(AlertsResponse.self, from: data).alerts
+    }
+
+    func sendFeedback(_ mark: FeedbackMark) async throws {
+        var request = makeRequest(path: "/feedback")
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONEncoder().encode(mark)
+        try await send(request)
+    }
+
+    func withdrawFeedback(alertId: Int, token: String) async throws {
+        var request = makeRequest(path: "/feedback/\(alertId)/\(token)")
+        request.httpMethod = "DELETE"
+        try await send(request)
     }
 
     @discardableResult

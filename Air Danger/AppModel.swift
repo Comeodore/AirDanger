@@ -41,6 +41,7 @@ final class AppModel {
             ?? Self.defaultCriticalVolume
         criticalVolume = min(Self.defaultCriticalVolume,
                              max(Self.minCriticalVolume, storedVolume))
+        loadMarks()
     }
 
     var onboarded: Bool {
@@ -137,12 +138,28 @@ final class AppModel {
     private(set) var alertsExhausted = false
     private var loadingMoreAlerts = false
 
+    // The server orders the feed by (ts, id), newest first; ids alone are not in that
+    // order (the edge reports some rows late), so pages are merged by position and id.
+    static func isOlder(_ alert: ThreatAlert, than other: ThreatAlert) -> Bool {
+        alert.ts != other.ts ? alert.ts < other.ts : alert.id < other.id
+    }
+
+    static func merged(fresh page: [ThreatAlert], over existing: [ThreatAlert]) -> [ThreatAlert] {
+        guard let oldest = page.last else { return page }
+        let ids = Set(page.map(\.id))
+        return page + existing.filter { !ids.contains($0.id) && isOlder($0, than: oldest) }
+    }
+
+    static func appended(_ page: [ThreatAlert], to current: [ThreatAlert]) -> [ThreatAlert] {
+        let ids = Set(current.map(\.id))
+        return current + page.filter { !ids.contains($0.id) }
+    }
+
     func refreshAlerts() async {
         do {
             let page = try await api.alerts(limit: Self.alertsPage)
-            if case .loaded(let existing) = alertsFeed, let oldest = page.last {
-                let tail = existing.filter { $0.id < oldest.id }
-                alertsFeed = .loaded(page + tail)
+            if case .loaded(let existing) = alertsFeed, !page.isEmpty {
+                alertsFeed = .loaded(Self.merged(fresh: page, over: existing))
             } else {
                 alertsFeed = .loaded(page)
                 alertsExhausted = page.count < Self.alertsPage
@@ -164,7 +181,7 @@ final class AppModel {
             let page = try await api.alerts(limit: Self.alertsPage, before: last.id)
             alertsExhausted = page.count < Self.alertsPage
             if case .loaded(let current) = alertsFeed {
-                alertsFeed = .loaded(current + page.filter { $0.id < last.id })
+                alertsFeed = .loaded(Self.appended(page, to: current))
             }
         } catch {
             logger.error("alerts page failed: \(error)")
@@ -173,16 +190,93 @@ final class AppModel {
 
     @MainActor
     func openChannel(_ channel: String) {
-        let web = AppConfig.channelURL(channel)
-        guard let deepLink = AppConfig.channelDeepLink(channel) else {
+        open(web: AppConfig.channelURL(channel), app: AppConfig.channelDeepLink(channel))
+    }
+
+    @MainActor
+    func openPost(of alert: ThreatAlert) {
+        guard let post = alert.msgId else {
+            openChannel(alert.channel)
+            return
+        }
+        open(web: AppConfig.postURL(alert.channel, post: post),
+             app: AppConfig.postDeepLink(alert.channel, post: post))
+    }
+
+    @MainActor
+    private func open(web: URL, app: URL?) {
+        guard let app else {
             UIApplication.shared.open(web)
             return
         }
-        UIApplication.shared.open(deepLink) { opened in
+        UIApplication.shared.open(app) { opened in
             if !opened {
                 UIApplication.shared.open(web)
             }
         }
+    }
+
+    // MARK: "Wrong" marks
+
+    enum MarkOutcome {
+        case done
+        case notRegistered
+        case underReview
+        case failed
+    }
+
+    /// Marks this device sent, by feed id; kept locally so the feed can show them.
+    private(set) var marks: [Int: Verdict] = [:]
+
+    private func loadMarks() {
+        let stored = defaults.dictionary(forKey: "feedbackMarks") as? [String: String] ?? [:]
+        marks = Dictionary(uniqueKeysWithValues: stored.compactMap { entry -> (Int, Verdict)? in
+            guard let id = Int(entry.key), let verdict = Verdict(rawValue: entry.value) else {
+                return nil
+            }
+            return (id, verdict)
+        })
+    }
+
+    private func storeMarks() {
+        let stored = Dictionary(uniqueKeysWithValues: marks.map { entry -> (String, String) in
+            (String(entry.key), entry.value.rawValue)
+        })
+        defaults.set(stored, forKey: "feedbackMarks")
+    }
+
+    /// Sends "this should have been `expected`" for a feed entry. The mark is bound to
+    /// this device's push token, so it needs a registered device.
+    func mark(_ alert: ThreatAlert, as expected: Verdict) async -> MarkOutcome {
+        guard let token = deviceToken, defaults.bool(forKey: "deviceRegistered") else {
+            return .notRegistered
+        }
+        do {
+            try await api.sendFeedback(FeedbackMark(token: token, alertId: alert.id, expected: expected))
+        } catch {
+            logger.error("feedback failed: \(error)")
+            return .failed
+        }
+        marks[alert.id] = expected
+        storeMarks()
+        return .done
+    }
+
+    func unmark(_ alert: ThreatAlert) async -> MarkOutcome {
+        guard let token = deviceToken else { return .notRegistered }
+        do {
+            try await api.withdrawFeedback(alertId: alert.id, token: token)
+        } catch APIError.status(409) {
+            return .underReview
+        } catch APIError.status(404) {
+            // already gone on the server: forget it here too
+        } catch {
+            logger.error("feedback withdraw failed: \(error)")
+            return .failed
+        }
+        marks[alert.id] = nil
+        storeMarks()
+        return .done
     }
 
     @ObservationIgnored private var previewID: String?
